@@ -171,6 +171,7 @@ DSTATUS disk_initialize(BYTE pdrv)
     disable_sdcard();
     sdcard_write(0xff);
 
+    sdcard_io_high_speed();          // card is ready: leave the 400 kHz init clock
     sdcard_status = 0;
     return sdcard_status;
 }

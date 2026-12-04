@@ -10,20 +10,23 @@
 // EDIT THESE to match what the team agreed on.
 //
 // Team pin map:
-//   Arrow screen (video.c / lcd.c): SPI0 on GP19-GP23
-//   NeoTrellis (input.c):           I2C0 on GP12 (SDA) / GP13 (SCL)
-//   Speaker (audio.c):              PWM on GP36
-//   These two score screens:        SPI1 on GP27 (TX) / GP30 (SCK)
-//   (SD card pins GP27-GP30 are free to share: audio is stored in flash)
+//   All three TFTs share ONE SPI0 bus: SCK = GP22, MOSI = GP23.
+//     Arrow screen (video.c):  CS GP21, DC GP19, RESET GP20
+//     Status screen:           CS GP16, DC GP18, RESET GP15
+//     High-score screen:       CS GP17, DC GP18, RESET GP15
+//   NeoTrellis (input.c):      I2C1 on GP2 (SDA) / GP3 (SCL)
+//   Speaker (audio.c):         PWM on GP36
+//   SD card (SPI1, sd_* builds): MISO GP28, CS GP29, SCK GP30, MOSI GP31
+//     holds the songs and SCORES.TXT (the high-score table)
 //
 // SCK and TX must both belong to the SPI controller named in DISP_SPI.
 //   SPI0 pins: SCK = 2, 6, 18, 22, 34, 38   TX = 3, 7, 19, 23, 35, 39
 //   SPI1 pins: SCK = 10, 14, 26, 30, 42, 46 TX = 11, 15, 27, 31, 43, 47
 // Avoid GP21 and GP26 (pushbutton debounce circuits slow SPI down).
 // ---------------------------------------------------------------------------
-#define DISP_SPI            spi1
-#define DISP_PIN_SCK        30   // same wire as the SD card's SCK
-#define DISP_PIN_TX         27   // same wire as the SD card's TX/MOSI
+#define DISP_SPI            spi0
+#define DISP_PIN_SCK        22   // shared with the arrow screen
+#define DISP_PIN_TX         23   // shared with the arrow screen
 #define DISP_PIN_CS_STATUS  16   // screen A: mode + live score
 #define DISP_PIN_CS_SCORES  17   // screen B: high-score table
 #define DISP_PIN_DC         18   // shared by both score screens

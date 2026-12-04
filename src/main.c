@@ -254,7 +254,13 @@ static void play_one_game(void)
     sleep_ms(300);                           // let the screens finish redrawing
 
     // Start the song. The game clock starts when samples start playing.
-    player_play_song(1);
+    if (!player_play_song(1)) {
+        // Only happens with SD audio: card missing / unreadable / file missing.
+        printf("Cannot start song - check the SD card (FAT32, EZ.WAV/MD.WAV/HD.WAV in root) and wiring.\n");
+        gfx_send(G_FINISH, 0, 0, NULL);
+        sleep_ms(2000);
+        return;                              // back to READY; try again
+    }
     while (!player_has_started())
         player_update();
     song_t0_us = player_start_time_us();
@@ -293,7 +299,7 @@ int main(void)
     player_init();
 
     while (!input_init()) {
-        printf("NeoTrellis not found (check 3.3V, GND, SDA=GP12, SCL=GP13, addr 0x2E). Retrying...\n");
+        printf("NeoTrellis not found (check 3.3V, GND, SDA=GP2, SCL=GP3, addr 0x2E). Retrying...\n");
         sleep_ms(1000);
     }
     printf("DDRchitects ready. Mode %d, %d arrows in chart.\n", (int)GAME_MODE, (int)CHART_LEN);

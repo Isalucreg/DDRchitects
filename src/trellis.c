@@ -6,9 +6,9 @@
 #include "hardware/i2c.h"
 #include "input.h"
 
-#define TRELLIS_I2C         i2c0
-#define TRELLIS_SDA_PIN     12
-#define TRELLIS_SCL_PIN     13
+#define TRELLIS_I2C         i2c1
+#define TRELLIS_SDA_PIN     2
+#define TRELLIS_SCL_PIN     3
 #define TRELLIS_ADDR        0x2E  
 #define TRELLIS_I2C_HZ      100000
 
