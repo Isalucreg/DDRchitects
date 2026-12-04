@@ -1,0 +1,39 @@
+# DDRchitects: one board, whole game
+
+## Flash it
+PlatformIO > pick ONE env: `easy`, `medium` or `hard` > Upload
+(or `python choose_and_flash.py`). Only one video + one song fit in the 16 MB
+flash, so difficulty is chosen when you flash.
+
+Per-teammate test builds (each has its own `main`): `display_test`,
+`trellis_test`, `audio_test`, `video_test`.
+
+## Wiring (one Proton board, common GND)
+| Part | Proton pins |
+|---|---|
+| Arrow TFT (SPI0) | SDI GP23, SCK GP22, CS GP21, DC GP19, RESET GP20 |
+| Score TFTs (SPI1, shared wires) | MOSI GP27, SCK GP30, DC GP18, RESET GP15 |
+| Status screen CS / High-score screen CS | GP16 / GP17 |
+| NeoTrellis (I2C0) | SDA GP12, SCL GP13 (address 0x2E) |
+| Speaker (PWM) | GP36 (through a series resistor/cap or amp) |
+TFT VCC + backlight on 3.3 V. Leave GP0/GP1 (serial monitor) and GP24 (SWD) free.
+The SD card is not used: the audio is stored in flash.
+
+## How it runs
+- Core 0: audio feeding, NeoTrellis polling, scoring (`src/main.c`).
+- Core 1: all screens (`video.c` arrows, `display.c` score screens).
+- Press any arrow to start. Hit arrows as they reach the top receptors.
+  PERFECT = 100, GOOD = 50. After the song: UP/DOWN change a letter,
+  RIGHT = next/confirm, LEFT = back; the score goes on the high-score screen.
+  Press any arrow to play again. High scores are RAM only (lost on power-off).
+
+## Things to tune
+- `CHART_OFFSET_MS` (top of `src/main.c`, or `-DCHART_OFFSET_MS=...` in
+  platformio.ini): shift if hits feel early/late versus the music.
+- `WIN_PERFECT_MS` / `WIN_GOOD_MS`: hit windows.
+
+## Generated data
+`include/charts.h` (when each arrow lands, read off the video frames) and
+`include/frame_plan.h` (frames kept so video + audio fit in flash) come from
+`python tools/gen_game_data.py` (needs numpy). Easy and medium drop a few
+evenly spaced video frames (they hold the previous picture); hard keeps all.

@@ -2,11 +2,30 @@
 #include "audio.h"
 #include <stdio.h>
 
+#include "pico/stdlib.h"
+
+// ANIM is set by the PlatformIO environment: 1=easy, 2=medium, 3=hard.
+// Only that difficulty's song is compiled in, so the flash holds one song
+// (all three songs plus a video would not fit in 16 MB).
+#ifndef ANIM
+#define ANIM 1
+#endif
+
+#if ANIM == 1
 #include "easy_audio.h"
+#define SONG_SAMPLES easy_samples
+#define SONG_COUNT_SAMPLES EASY_SAMPLES_COUNT
+#elif ANIM == 2
 #include "medium_audio.h"
+#define SONG_SAMPLES medium_samples
+#define SONG_COUNT_SAMPLES MEDIUM_SAMPLES_COUNT
+#elif ANIM == 3
 #include "hard_audio.h"
-
-
+#define SONG_SAMPLES hard_samples
+#define SONG_COUNT_SAMPLES HARD_SAMPLES_COUNT
+#else
+#error "ANIM must be 1, 2 or 3"
+#endif
 
 typedef struct
 {
@@ -15,9 +34,7 @@ typedef struct
 } audio_song_t;
 
 static const audio_song_t songs[] = {
-    { easy_samples, EASY_SAMPLES_COUNT },
-    { medium_samples, MEDIUM_SAMPLES_COUNT },
-    { hard_samples, HARD_SAMPLES_COUNT }
+    { SONG_SAMPLES, SONG_COUNT_SAMPLES }
 };
 
 
@@ -30,6 +47,7 @@ static bool initialized = false;
 static bool paused = false;
 static bool playing = false;
 static bool playback_started = false;
+static volatile uint64_t playback_start_us = 0;
 
 static void print_current_song(void)
 {
@@ -67,7 +85,7 @@ bool player_play_song(uint8_t song_number)
 
     if (song_number < 1 || song_number > SONG_COUNT)
     {
-        printf("Invalid song number. Choose 1 or 2.\n");
+        printf("Invalid song number.\n");
         return false;
     }
 
@@ -111,6 +129,7 @@ void player_update(void)
         audio_get_buffered_samples() >= AUDIO_BUFFER_SIZE / 2)
     {
         audio_play();
+        playback_start_us = time_us_64();
         playback_started = true;
     }
 
@@ -193,3 +212,13 @@ bool player_is_playing(void)
     return playing && !paused;
 }
 
+
+bool player_has_started(void)
+{
+    return playing && playback_started;
+}
+
+uint64_t player_start_time_us(void)
+{
+    return playback_start_us;
+}
