@@ -14,7 +14,11 @@
 // Audio configuration
 #define AUDIO_SAMPLE_RATE 44100
 #define AUDIO_PWM_PIN 36
+#ifdef CARD_AUDIO
+#define AUDIO_BUFFER_SIZE 8192   // ~186 ms: rides out SD card stalls
+#else
 #define AUDIO_BUFFER_SIZE 2048
+#endif
 
 // Initialize audio hardware
 void audio_init(uint32_t sample_rate);

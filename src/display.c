@@ -10,6 +10,7 @@
 #include "hardware/spi.h"
 #include "lcd.h"
 #include "display.h"
+#include "hiscore.h"
 
 // lcd.c keeps the SPI controller it is currently using in this global.
 extern spi_inst_t *SPI;
@@ -157,31 +158,6 @@ static const uint16_t     MODE_COLOR[NUM_MODES] = { GREEN, YELLOW, RED };
 static Mode cur_mode = MODE_EASY;
 
 // ---------------------------------------------------------------------------
-// High-score table (RAM only; lost at power-off)
-// ---------------------------------------------------------------------------
-typedef struct {
-    char     initials[4];
-    uint32_t score;
-} HighScore;
-
-static HighScore table[NUM_MODES][NUM_SCORES];
-
-static int highscore_insert(Mode m, uint32_t score, const char *initials)
-{
-    for (int i = 0; i < NUM_SCORES; i++) {
-        if (score > table[m][i].score) {
-            for (int j = NUM_SCORES - 1; j > i; j--)
-                table[m][j] = table[m][j - 1];          // shift lower ones down
-            table[m][i].score = score;
-            strncpy(table[m][i].initials, initials, 3);
-            table[m][i].initials[3] = '\0';
-            return i;
-        }
-    }
-    return -1;
-}
-
-// ---------------------------------------------------------------------------
 // Status screen (screen A)
 // ---------------------------------------------------------------------------
 #define Y_TITLE   10
@@ -288,7 +264,7 @@ void display_show_highscores(Mode m, int highlight_rank)
     text(X_LEFT, 52, MODE_COLOR[m], BLACK, MODE_NAME[m], SCALE_ROW);
     for (int i = 0; i < NUM_SCORES; i++) {
         snprintf(line, sizeof line, "%d. %s %06lu", i + 1,
-                 table[m][i].initials, (unsigned long)table[m][i].score);
+                 hiscore_get(m, i)->initials, (unsigned long)hiscore_get(m, i)->score);
         text(X_LEFT, 100 + i * 40, (i == highlight_rank) ? GREEN : WHITE,
              BLACK, line, SCALE_ROW);
     }
@@ -297,7 +273,7 @@ void display_show_highscores(Mode m, int highlight_rank)
 
 int display_game_over(uint32_t score, const char *initials)
 {
-    int rank = highscore_insert(cur_mode, score, initials);
+    int rank = hiscore_insert(cur_mode, score, initials);
 
     char buf[16];
     snprintf(buf, sizeof buf, "%06lu", (unsigned long)score);
@@ -316,13 +292,6 @@ int display_game_over(uint32_t score, const char *initials)
 // ---------------------------------------------------------------------------
 void display_init(void)
 {
-    // Empty table: "---" and 0 in every slot.
-    for (int m = 0; m < NUM_MODES; m++)
-        for (int i = 0; i < NUM_SCORES; i++) {
-            strcpy(table[m][i].initials, "---");
-            table[m][i].score = 0;
-        }
-
     // Control pins: outputs, idle levels (CS high, RST high, DC low).
     const unsigned int outs[] = { DISP_PIN_CS_STATUS, DISP_PIN_CS_SCORES,
                                   DISP_PIN_DC, DISP_PIN_RST };
@@ -353,6 +322,7 @@ void display_init(void)
     use_screen(SCR_SCORES);
     LCD_Init(reset_noop, sel, reg_sel);   // reset_noop: don't wipe screen A
 
+    hiscore_load();                       // from the SD card when built with CARD_AUDIO
     draw_status_frame();
     display_set_mode(MODE_EASY);
     display_set_score(0);

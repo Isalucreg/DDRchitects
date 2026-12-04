@@ -1,4 +1,4 @@
-// input.h -- NeoTrellis arrow pad (I2C0: SDA GP12, SCL GP13).
+// input.h -- NeoTrellis arrow pad (I2C1: SDA GP2, SCL GP3).
 #ifndef INPUT_H
 #define INPUT_H
 

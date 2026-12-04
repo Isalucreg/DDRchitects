@@ -3,8 +3,8 @@
 // Build it with:  PlatformIO > display_test > Upload   (env:display_test in
 // platformio.ini defines DISPLAY_TEST and leaves out the real main.c).
 // Two buttons stand in for the rest of the game:
-//   HIT button  (GP10): adds points and shows PERFECT / GOOD / MISS in turn
-//   MODE button (GP11): cycles EASY -> MEDIUM -> HARD
+//   HIT button  (GP13): adds points and shows PERFECT / GOOD / MISS in turn
+//   MODE button (GP14): cycles EASY -> MEDIUM -> HARD
 //   Press HIT while holding MODE: ends the game (score goes into the table)
 #ifdef DISPLAY_TEST
 
@@ -12,8 +12,8 @@
 #include "pico/stdlib.h"
 #include "display.h"
 
-#define PIN_BTN_HIT   10   // was GP13, which is now the NeoTrellis SCL line
-#define PIN_BTN_MODE  11
+#define PIN_BTN_HIT   13
+#define PIN_BTN_MODE  14
 
 static void btn_init(unsigned int pin)
 {

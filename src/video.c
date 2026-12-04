@@ -14,13 +14,23 @@
 #define PIN_DC     19
 #define PIN_nRESET 20
 
+// The arrow screen shares SPI0 (SCK GP22, MOSI GP23) with the two score
+// screens, which run slower. Each module re-applies its own speed on entry.
+#define VIDEO_BAUD (50 * 1000 * 1000)
+
 #define ANIMATION        // tells animations.h to pull in the frame data
 #define SRC_W 120u
 #define SRC_H 160u
 #define DST_W 240u
 #define DST_H 320u
 #include "animations.h"  // ANIM = 1/2/3 from the PlatformIO environment
+#ifdef CARD_AUDIO
+// Audio lives on the SD card, so every video frame fits in flash.
+#define PLAY_NUM_FRAMES FLASH_NUM_FRAMES
+#define g_play_frames   FRAMES
+#else
 #include "frame_plan.h"  // which frames to keep (see tools/gen_game_data.py)
+#endif
 
 static uint16_t g_full_240x320[DST_W * DST_H];   // 153,600 bytes
 
@@ -40,7 +50,7 @@ void video_init(void)
 
     gpio_set_function(PIN_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_SDI, GPIO_FUNC_SPI);
-    spi_init(spi0, 100 * 1000 * 1000);        // requested; the chip gives its max
+    spi_init(spi0, VIDEO_BAUD);
     spi_set_format(spi0, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
 
     LCD_Setup();
@@ -56,6 +66,8 @@ unsigned video_frame_count(void)
 void video_show_frame(unsigned i)
 {
     if (i >= PLAY_NUM_FRAMES) i = PLAY_NUM_FRAMES - 1;
+    spi_set_baudrate(spi0, VIDEO_BAUD);       // score screens may have slowed it
+    spi_set_format(spi0, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
     const uint8_t *src = g_play_frames[i];
 
     for (uint16_t sy = 0; sy < SRC_H; sy++) {
