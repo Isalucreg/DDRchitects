@@ -16,7 +16,7 @@
 
 // The arrow screen shares SPI0 (SCK GP22, MOSI GP23) with the two score
 // screens, which run slower. Each module re-applies its own speed on entry.
-#define VIDEO_BAUD (50 * 1000 * 1000)
+#define VIDEO_BAUD (35 * 1000 * 1000)
 
 #define ANIMATION        // tells animations.h to pull in the frame data
 #define SRC_W 120u
